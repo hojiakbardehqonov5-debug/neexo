@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEXO by VITA X</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f5;--panel:#fff;--ink:#12202b;--mute:#5d6b77;--line:#d5dde3;--acc:#2f5bff;--accink:#fff;--me:#dfe7ff;--ok:#12805c;--warn:#b86e00}
+@media(prefers-color-scheme:dark){:root{--bg:#0e151b;--panel:#16212a;--ink:#e8eef2;--mute:#8fa0ad;--line:#26343f;--acc:#6f8cff;--accink:#0e151b;--me:#22305a;--ok:#3fc79a;--warn:#f0a63a}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;max-width:760px;margin:auto;padding-top:env(safe-area-inset-top,0px)}
+header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font:700 26px/1 'Space Grotesk',system-ui,sans-serif;letter-spacing:.03em;margin:0}
+h1 small{display:block;font:500 12px Inter,system-ui,sans-serif;color:var(--mute);letter-spacing:0;margin-top:2px}
+.gear{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+#set{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);display:grid;gap:8px}
+#set[hidden]{display:none}
+label{font-weight:500;font-size:14px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hint{font-size:13px;color:var(--mute);margin:0}
+#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.b{max-width:88%;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.b.me{align-self:flex-end;background:var(--me);border-color:transparent}
+.b.team{border-left:4px solid var(--ok);font-size:14px}
+.b.err{border-color:#d6335a;color:#d6335a}
+.b b{font-family:'Space Grotesk',system-ui,sans-serif}
+.busy::after{content:" …";animation:k 1s steps(3) infinite}
+@keyframes k{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.busy::after{animation:none}}
+.res{align-self:stretch;max-width:100%;padding:10px}
+iframe{width:100%;height:440px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:8px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.acts button{font:500 14px Inter,system-ui,sans-serif;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer}
+form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--panel)}
+#msg{flex:1;resize:none;height:46px;min-height:46px;max-height:120px}
+.ib{border:0;border-radius:10px;background:var(--acc);color:var(--accink);font:700 15px 'Space Grotesk',system-ui,sans-serif;padding:0 14px;cursor:pointer;min-width:48px}
+.ib.mic{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.ib.rec{background:#d6335a;color:#fff;border-color:#d6335a}
+.ib:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<header>
+  <h1>NEXO<small>VITA X mahsuloti</small></h1>
+  <button class="gear" id="gear" aria-expanded="false">Sozlamalar</button>
+</header>
+
+<section id="set" hidden>
+  <label for="key">OpenRouter kaliti</label>
+  <input id="key" type="password" placeholder="sk-or-..." autocomplete="off">
+  <p class="hint">Kalit faqat shu brauzerda turadi va faqat OpenRouter'ga yuboriladi.</p>
+  <label for="mA">Direktor, Menejer va Tekshiruvchi modeli</label>
+  <input id="mA" value="deepseek/deepseek-chat">
+  <label for="mB">Dasturchi modeli</label>
+  <input id="mB" value="deepseek/deepseek-chat">
+  <label for="vl">Ovoz tili</label>
+  <select id="vl"><option value="uz-UZ">O'zbek</option><option value="ru-RU">Русский</option><option value="en-US">English</option><option value="de-DE">Deutsch</option><option value="es-ES">Español</option><option value="ar-SA">العربية</option><option value="zh-CN">中文</option></select>
+</section>
+
+<main id="chat" aria-live="polite"></main>
+
+<form id="f">
+  <button type="button" class="ib mic" id="mic" aria-label="Ovoz bilan yozish">Ovoz</button>
+  <textarea id="msg" placeholder="NEXO'ga buyruq bering…" rows="1"></textarea>
+  <button class="ib" id="send">Yubor</button>
+</form>
+
+<script>
+const $=id=>document.getElementById(id);
+const chat=$("chat");
+let history=[],built=null;
+try{built=JSON.parse(localStorage.getItem("nexo_last")||"null")}catch(e){}
+try{$("key").value=localStorage.getItem("nexo_key")||""}catch(e){}
+
+$("gear").onclick=()=>{const h=$("set").hidden=!$("set").hidden;$("gear").setAttribute("aria-expanded",String(!h))};
+
+function bubble(cls,text,who){
+  const d=document.createElement("div");d.className="b "+cls;
+  if(who){const b=document.createElement("b");b.textContent=who;d.appendChild(b);d.appendChild(document.createElement("br"))}
+  const s=document.createElement("span");s.textContent=text||"";d.appendChild(s);
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function llm(model,system,msgs){
+  for(let i=0;;i++){
+    try{
+      const r=await fetch("https://openrouter.ai/api/v1/chat/completions",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+$("key").value.trim()},
+        body:JSON.stringify({model,max_tokens:8000,messages:[{role:"system",content:system},...msgs]})
+      });
+      const d=await r.json();
+      if(!r.ok||d.error){
+        if((r.status===429||r.status>=500)&&i<2){await sleep(2500);continue}
+        const m=(d.error&&d.error.message)||"HTTP "+r.status;
+        throw new Error(r.status===401?"Kalit noto'g'ri (401). Sozlamalarni tekshiring.":r.status===402?"OpenRouter hisobida kredit yo'q (402).":m);
+      }
+      return d.choices[0].message.content;
+    }catch(e){
+      if(e instanceof TypeError&&i<2){await sleep(2000);continue}
+      throw e;
+    }
+  }
+}
+const code=t=>{const m=t.match(/```(?:html)?\s*([\s\S]*?)(```|$)/);return(m?m[1]:t).trim()};
+function runtimeCheck(html){
+  return new Promise(res=>{
+    const errs=[];
+    const probe="<script>addEventListener('error',function(e){parent.postMessage({nexoErr:(e.message||'xato')+' (qator '+(e.lineno||'?')+')'},'*')});addEventListener('unhandledrejection',function(e){parent.postMessage({nexoErr:'Promise: '+e.reason},'*')})<\/script>";
+    const doc=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+probe):probe+html;
+    const fr=document.createElement("iframe");
+    fr.style.cssText="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none";
+    fr.setAttribute("sandbox","allow-scripts");fr.setAttribute("aria-hidden","true");
+    const on=ev=>{if(ev.source===fr.contentWindow&&ev.data&&ev.data.nexoErr)errs.push(String(ev.data.nexoErr))};
+    addEventListener("message",on);
+    fr.srcdoc=doc;document.body.appendChild(fr);
+    setTimeout(()=>{removeEventListener("message",on);fr.remove();res([...new Set(errs)])},2500);
+  });
+}
+async function verify(html,B){
+  for(let i=0;i<2;i++){
+    const t=await stage("Tekshiruvchi","Sayt haqiqatda ishga tushirilib sinalmoqda",async()=>{
+      const e=await runtimeCheck(html);
+      if(!/<\/html>/i.test(html))e.push("Kod oxirigacha yozilmagan (</html> yo'q)");
+      return e;
+    });
+    if(!t.r.length){t.sp.textContent="Xato topilmadi";return html}
+    t.sp.textContent=t.r.slice(0,5).join("\n");
+    const f=await stage("Dasturchi","Xatolarni tuzatmoqda",()=>llm(B,"Sen senior front-end dasturchisan. Kodni brauzerda chiqqan xatolar bo'yicha tuzat. Agar kod yarim qolgan bo'lsa, ixchamroq qilib BUTUN faylni qayta yoz. BITTA to'liq HTML faylni ```html blokida qaytar.",[{role:"user",content:"KOD:\n"+html+"\n\nXATOLAR:\n"+t.r.join("\n")}]));
+    html=code(f.r);f.sp.textContent="Tuzatildi";
+  }
+  return html;
+}
+function save(){try{localStorage.setItem("nexo_last",JSON.stringify(built))}catch(e){}}
+async function stage(who,wait,fn){
+  const d=bubble("team busy",wait,who);const sp=d.querySelector("span");
+  try{const r=await fn();d.classList.remove("busy");return{r,sp}}
+  catch(e){d.classList.remove("busy");throw e}
+}
+
+const DIRECTOR=`Sen NEXO'san, VITA X kompaniyasining AI direktori. Foydalanuvchi buyrug'ini tushun va FAQAT JSON qaytar (boshqa matn yo'q).
+Agar ma'lumot yetarli bo'lmasa: {"action":"ask","message":"bitta aniq savol, foydalanuvchi tilida"}
+Agar yetarli bo'lsa: {"action":"build","type":"website|app|business","lang":"sayt matni tili","title":"nom","brief":"batafsil texnik topshiriq","message":"foydalanuvchiga qisqa tasdiq, uning tilida"}
+type: website = veb-sayt; app = mobil ilova ko'rinishidagi veb-ilova (PWA); business = biznes reja, narxlar, marketing matnlari.
+Oddiy suhbat yoki salomlashuv bo'lsa ask action bilan javob ber. Ko'p savol berma, 1-2 savoldan keyin qurishni boshla.
+Foydalanuvchi mutlaqo yangi narsa so'rasa, har doim build ishlat.`;
+function director(){
+  return DIRECTOR+((built&&built.type==="text/html")?`
+Hozir tayyor sayt/ilova bor. Foydalanuvchi uni o'zgartirmoqchi bo'lsa (rang, matn, bo'lim qo'shish, xato tuzatish), FAQAT shuni qaytar: {"action":"edit","instruction":"aniq o'zgartirish tavsifi","message":"qisqa tasdiq, uning tilida"}`:"");
+}
+
+async function run(text){
+  history.push({role:"user",content:text});
+  const A=$("mA").value.trim(),B=$("mB").value.trim();
+  let plan;
+  const d=await stage("NEXO direktor","O'ylayapman",async()=>llm(A,director(),history.slice(-12)));
+  d.sp.textContent="";
+  try{plan=JSON.parse((d.r.match(/\{[\s\S]*\}/)||[d.r])[0])}catch(e){plan={action:"ask",message:d.r}}
+  d.sp.parentElement.remove();
+  history.push({role:"assistant",content:d.r});
+  bubble("",plan.message||"Davom etamiz.","NEXO");
+  if(plan.action==="edit"&&built&&built.type==="text/html"){
+    const c=await stage("Dasturchi","O'zgartirmoqda",()=>llm(B,"Sen senior front-end dasturchisan. Berilgan HTML'ni FAQAT so'ralgan o'zgartirish bo'yicha yangila, qolganini buzma. BITTA to'liq HTML faylni ```html blokida qaytar.",[{role:"user",content:"KOD:\n"+built.text+"\n\nO'ZGARTIRISH:\n"+plan.instruction}]));
+    let h=code(c.r);c.sp.textContent="Yangilandi";
+    h=await verify(h,B);built={text:h,name:"index.html",type:"text/html"};
+    return finish(h);
+  }
+  if(plan.action!=="build")return;
+
+  const label={website:"Veb-sayt",app:"Mobil ilova (PWA)",business:"Tayyor biznes"}[plan.type]||"Loyiha";
+  const p=await stage("Menejer","Reja tuzmoqda",()=>llm(A,"Sen loyiha menejerisan. Topshiriqni aniq reja qilib ber. Maks. 250 so'z. Ko'rinadigan matn tili: "+plan.lang+".",[{role:"user",content:plan.brief}]));
+  p.sp.textContent=p.r;
+
+  if(plan.type==="business"){
+    const m=await stage("Marketolog","Biznes paketini yozmoqda",()=>llm(A,"Sen biznes strategi va marketologsan. Reja bo'yicha: 1) biznes g'oya xulosasi, 2) maqsadli mijoz, 3) narx modeli, 4) 30 kunlik ishga tushirish rejasi, 5) 5 ta ijtimoiy tarmoq posti, 6) reklama matni. Til: "+plan.lang+".",[{role:"user",content:p.r}]));
+    m.sp.textContent=m.r;built={text:m.r,name:"biznes-paket.txt",type:"text/plain"};
+    return finish(null);
+  }
+  const style=plan.type==="app"?"Mobil ilova kabi ko'rinadigan: pastki navigatsiya paneli, to'liq ekran, bosish uchun qulay katta tugmalar, <meta name='theme-color'>, <link rel='manifest'> ni data: URI bilan qo'sh.":"Zamonaviy, mobilga moslashgan sayt.";
+  const c=await stage("Dasturchi","Kod yozmoqda",()=>llm(B,"Sen senior front-end dasturchisan. BITTA to'liq HTML faylda (CSS va JS ichida, tashqi kutubxonasiz) yoz. "+style+" Ko'rinadigan matn tili: "+plan.lang+". Faqat ```html blokini qaytar.",[{role:"user",content:p.r}]));
+  let html=code(c.r);c.sp.textContent=html.length+" belgi kod yozildi";
+  html=await verify(html,B);
+  built={text:html,name:"index.html",type:"text/html"};
+  finish(html);
+}
+function finish(html){
+  save();
+  const d=bubble("res","Tayyor. Natija quyida:","NEXO");
+  if(html){const fr=document.createElement("iframe");fr.title="Natija";fr.setAttribute("sandbox","allow-scripts allow-forms");fr.srcdoc=html;d.appendChild(fr)}
+  const a=document.createElement("div");a.className="acts";
+  const dl=document.createElement("button");dl.textContent="Yuklab olish";
+  dl.onclick=()=>{const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([built.text],{type:built.type}));l.download=built.name;l.click()};
+  const cp=document.createElement("button");cp.textContent="Nusxalash";
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(built.text);cp.textContent="Nusxalandi"}catch(e){cp.textContent="Bo'lmadi"}setTimeout(()=>cp.textContent="Nusxalash",1500)};
+  a.append(dl,cp);d.appendChild(a);chat.scrollTop=chat.scrollHeight;
+}
+
+$("f").onsubmit=async e=>{
+  e.preventDefault();
+  const t=$("msg").value.trim();if(!t)return;
+  if(!$("key").value.trim()){$("set").hidden=false;bubble("err","Avval Sozlamalar'da OpenRouter kalitini kiriting.");return}
+  try{localStorage.setItem("nexo_key",$("key").value.trim())}catch(e){}
+  $("msg").value="";bubble("me",t);$("send").disabled=true;
+  try{await run(t)}catch(er){bubble("err",er.message,"Xatolik")}
+  $("send").disabled=false;
+};
+$("msg").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("f").requestSubmit()}});
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+$("mic").onclick=()=>{
+  if(!SR){bubble("err","Bu brauzer ovozni yozishni qo'llamaydi. Chrome yoki Safari'ni sinang.");return}
+  if(rec){rec.stop();return}
+  rec=new SR();rec.lang=$("vl").value;rec.interimResults=true;
+  rec.onresult=ev=>{$("msg").value=[...ev.results].map(r=>r[0].transcript).join(" ")};
+  rec.onend=()=>{rec=null;$("mic").classList.remove("rec");$("mic").textContent="Ovoz"};
+  rec.onerror=()=>{};
+  rec.start();$("mic").classList.add("rec");$("mic").textContent="Stop";
+};
+
+bubble("","Salom, men NEXO, VITA X'ning AI direktoriman. Nima qurishni xohlaysiz? Sayt, mobil ilova yoki tayyor biznes. Yozing yoki Ovoz tugmasini bosing.","NEXO");
+if(built&&built.text){try{
+  bubble("","Oxirgi loyihangiz saqlangan. Uni o'zgartirish uchun yozing, masalan: «tugmani qizil qil».","NEXO");
+  finish(built.type==="text/html"?built.text:null);
+}catch(e){}}
+</script>
+</body>
+</html>
