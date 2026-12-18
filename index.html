@@ -15,7 +15,7 @@ header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-
 h1{font:700 26px/1 'Space Grotesk',system-ui,sans-serif;letter-spacing:.03em;margin:0}
 h1 small{display:block;font:500 12px Inter,system-ui,sans-serif;color:var(--mute);letter-spacing:0;margin-top:2px}
 .gear{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
-#set{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);display:grid;gap:8px}
+#set{max-height:55vh;overflow-y:auto;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);display:grid;gap:8px}
 #set[hidden]{display:none}
 label{font-weight:500;font-size:14px}
 input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
@@ -32,7 +32,7 @@ input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--
 @media(prefers-reduced-motion:reduce){.busy::after{animation:none}}
 .res{align-self:stretch;max-width:100%;padding:10px}
 iframe{width:100%;height:440px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:8px}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-top:8px}
 .acts button{font:500 14px Inter,system-ui,sans-serif;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer}
 form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--panel)}
 #msg{flex:1;resize:none;height:46px;min-height:46px;max-height:120px}
@@ -40,29 +40,57 @@ form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bott
 .ib.mic{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .ib.rec{background:#d6335a;color:#fff;border-color:#d6335a}
 .ib:disabled{opacity:.5}
+#ul{width:auto;padding:8px}
+header{flex-wrap:wrap}.gear{padding:8px 10px}
+#auth{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}#auth[hidden]{display:none}
+#authBox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:100%;max-width:380px;display:grid;gap:8px}
+#authBox button{width:100%}#accInfo{white-space:pre-wrap;margin:0;font:inherit}#authMsg{color:#d6335a;margin:0;font-size:14px}
+#step{width:auto;justify-self:start}
 </style>
 </head>
 <body>
 <header>
   <h1>NEXO<small>VITA X mahsuloti</small></h1>
-  <button class="gear" id="gear" aria-expanded="false">Sozlamalar</button>
+  <div style="display:flex;gap:8px"><select id="ul" class="gear" aria-label="Language"><option value="uz">O'zbek</option><option value="en">English</option><option value="ru">Русский</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="it">Italiano</option><option value="tr">Türkçe</option><option value="ar">العربية</option><option value="zh">中文</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="hi">हिन्दी</option><option value="id">Indonesia</option><option value="uk">Українська</option><option value="pl">Polski</option><option value="nl">Nederlands</option><option value="vi">Tiếng Việt</option><option value="fa">فارسی</option></select><button class="gear" id="acct">Kirish</button><button class="gear" id="gear" aria-expanded="false">Sozlamalar</button></div>
 </header>
 
 <section id="set" hidden>
   <label for="key">OpenRouter kaliti</label>
   <input id="key" type="password" placeholder="sk-or-..." autocomplete="off">
   <p class="hint">Kalit faqat shu brauzerda turadi va faqat OpenRouter'ga yuboriladi.</p>
+  <p class="hint">Bo'sh qoldirsangiz, NEXO hisobingiz va kreditlaringizdan foydalanadi.</p>
   <label for="mA">Direktor, Menejer va Tekshiruvchi modeli</label>
-  <input id="mA" value="deepseek/deepseek-chat">
+  <input id="mA" value="openrouter/free">
   <label for="mB">Dasturchi modeli</label>
-  <input id="mB" value="deepseek/deepseek-chat">
-  <label for="vl">Ovoz tili</label>
-  <select id="vl"><option value="uz-UZ">O'zbek</option><option value="ru-RU">Русский</option><option value="en-US">English</option><option value="de-DE">Deutsch</option><option value="es-ES">Español</option><option value="ar-SA">العربية</option><option value="zh-CN">中文</option></select>
+  <input id="mB" value="openrouter/free">
+  <label for="mC">Kuchli model (ixtiyoriy, yangi loyiha uchun)</label>
+  <input id="mC" placeholder="">
+  <label for="mV">Rasm modeli (ixtiyoriy, rasm biriktirilganda)</label>
+  <input id="mV" placeholder="">
+  <label for="tb">Token limiti (har so'rov uchun, 0 = cheksiz)</label>
+  <input id="tb" type="number" value="150000">
+  <label for="step">Qadamma-qadam rejim (qurishdan oldin rejani tasdiqlaysiz)</label>
+  <input type="checkbox" id="step">
+  <label for="ex">Namuna (ixtiyoriy: uslub yoki kod misoli)</label>
+  <textarea id="ex" rows="3"></textarea>
 </section>
 
+<div id="auth" hidden><div id="authBox">
+  <label style="font-size:18px">Hisob</label>
+  <div id="authForm" style="display:grid;gap:8px">
+    <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email">
+    <label for="aPass">Parol (kamida 8 belgi)</label><input id="aPass" type="password" autocomplete="current-password">
+    <button type="button" id="bIn">Kirish</button><button type="button" id="bUp" class="gear">Ro'yxatdan o'tish</button>
+  </div>
+  <div id="authAcc" hidden style="display:grid;gap:8px"><pre id="accInfo"></pre><p class="hint">Tarifni oshirish uchun VITA X bilan bog'laning.</p><button type="button" id="bOut" class="gear">Chiqish</button></div>
+  <p id="authMsg"></p><button type="button" id="bClose" class="gear">Yopish</button>
+</div></div>
 <main id="chat" aria-live="polite"></main>
 
+<div id="chips" style="display:flex;gap:6px;flex-wrap:wrap;padding:0 12px"></div>
 <form id="f">
+  <button type="button" class="ib mic" id="att" aria-label="Attach">+</button>
+  <input type="file" id="fi" multiple accept="image/*,.pdf,.zip" hidden>
   <button type="button" class="ib mic" id="mic" aria-label="Ovoz bilan yozish">Ovoz</button>
   <textarea id="msg" placeholder="NEXO'ga buyruq bering…" rows="1"></textarea>
   <button class="ib" id="send">Yubor</button>
@@ -71,6 +99,23 @@ form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bott
 <script>
 const $=id=>document.getElementById(id);
 const chat=$("chat");
+const TR={en:{"VITA X mahsuloti": "A VITA X product", "Sozlamalar": "Settings", "OpenRouter kaliti": "OpenRouter key", "Kalit faqat shu brauzerda turadi va faqat OpenRouter'ga yuboriladi.": "The key stays in this browser and is only sent to OpenRouter.", "Direktor, Menejer va Tekshiruvchi modeli": "Director, Manager and QA model", "Dasturchi modeli": "Developer model", "Ovoz tili": "Voice language", "Ovoz": "Voice", "Stop": "Stop", "Yubor": "Send", "NEXO'ga buyruq bering…": "Give NEXO a command…", "Avval Sozlamalar'da OpenRouter kalitini kiriting.": "First enter your OpenRouter key in Settings.", "Xatolik": "Error", "Kalit noto'g'ri (401). Sozlamalarni tekshiring.": "Invalid key (401). Check Settings.", "OpenRouter hisobida kredit yo'q (402).": "No credits on your OpenRouter account (402).", "NEXO direktor": "NEXO director", "O'ylayapman": "Thinking", "Davom etamiz.": "Let's continue.", "Menejer": "Manager", "Reja tuzmoqda": "Making a plan", "Marketolog": "Marketer", "Biznes paketini yozmoqda": "Writing the business pack", "Dasturchi": "Developer", "Kod yozmoqda": "Writing code", "Tekshiruvchi": "QA tester", "Sayt haqiqatda ishga tushirilib sinalmoqda": "Running the site to test it", "Xato topilmadi": "No errors found", "Xatolarni tuzatmoqda": "Fixing errors", "Tuzatildi": "Fixed", "O'zgartirmoqda": "Making changes", "Yangilandi": "Updated", "belgi kod yozildi": "characters of code written", "Tayyor. Natija quyida:": "Ready. Result below:", "Yuklab olish": "Download", "Nusxalash": "Copy", "Nusxalandi": "Copied", "Bo'lmadi": "Failed", "Bu brauzer ovozni yozishni qo'llamaydi. Chrome yoki Safari'ni sinang.": "This browser does not support voice input. Try Chrome or Safari.", "Salom, men NEXO, VITA X'ning AI direktoriman. Nima qurishni xohlaysiz? Sayt, mobil ilova yoki tayyor biznes. Yozing yoki Ovoz tugmasini bosing.": "Hi, I'm NEXO, the AI director of VITA X. What do you want to build? A website, a mobile app or a ready business. Type or tap Voice.", "Oxirgi loyihangiz saqlangan. Uni o'zgartirish uchun yozing, masalan: «tugmani qizil qil».": "Your last project is saved. Type a change to edit it, for example: \"make the button red\"."},ru:{"VITA X mahsuloti": "Продукт VITA X", "Sozlamalar": "Настройки", "OpenRouter kaliti": "Ключ OpenRouter", "Kalit faqat shu brauzerda turadi va faqat OpenRouter'ga yuboriladi.": "Ключ хранится только в этом браузере и отправляется только в OpenRouter.", "Direktor, Menejer va Tekshiruvchi modeli": "Модель директора, менеджера и тестировщика", "Dasturchi modeli": "Модель разработчика", "Ovoz tili": "Язык голоса", "Ovoz": "Голос", "Stop": "Стоп", "Yubor": "Отправить", "NEXO'ga buyruq bering…": "Дайте команду NEXO…", "Avval Sozlamalar'da OpenRouter kalitini kiriting.": "Сначала введите ключ OpenRouter в настройках.", "Xatolik": "Ошибка", "Kalit noto'g'ri (401). Sozlamalarni tekshiring.": "Неверный ключ (401). Проверьте настройки.", "OpenRouter hisobida kredit yo'q (402).": "На счёте OpenRouter нет средств (402).", "NEXO direktor": "Директор NEXO", "O'ylayapman": "Думаю", "Davom etamiz.": "Продолжаем.", "Menejer": "Менеджер", "Reja tuzmoqda": "Составляет план", "Marketolog": "Маркетолог", "Biznes paketini yozmoqda": "Пишет бизнес-пакет", "Dasturchi": "Разработчик", "Kod yozmoqda": "Пишет код", "Tekshiruvchi": "Тестировщик", "Sayt haqiqatda ishga tushirilib sinalmoqda": "Запускает сайт для проверки", "Xato topilmadi": "Ошибок не найдено", "Xatolarni tuzatmoqda": "Исправляет ошибки", "Tuzatildi": "Исправлено", "O'zgartirmoqda": "Вносит изменения", "Yangilandi": "Обновлено", "belgi kod yozildi": "символов кода написано", "Tayyor. Natija quyida:": "Готово. Результат ниже:", "Yuklab olish": "Скачать", "Nusxalash": "Копировать", "Nusxalandi": "Скопировано", "Bo'lmadi": "Не удалось", "Bu brauzer ovozni yozishni qo'llamaydi. Chrome yoki Safari'ni sinang.": "Этот браузер не поддерживает голосовой ввод. Попробуйте Chrome или Safari.", "Salom, men NEXO, VITA X'ning AI direktoriman. Nima qurishni xohlaysiz? Sayt, mobil ilova yoki tayyor biznes. Yozing yoki Ovoz tugmasini bosing.": "Привет, я NEXO, AI-директор VITA X. Что будем создавать? Сайт, мобильное приложение или готовый бизнес. Напишите или нажмите «Голос».", "Oxirgi loyihangiz saqlangan. Uni o'zgartirish uchun yozing, masalan: «tugmani qizil qil».": "Ваш последний проект сохранён. Напишите, что изменить, например: «сделай кнопку красной»."}};
+Object.assign(TR.en,{"Qadamma-qadam rejim (qurishdan oldin rejani tasdiqlaysiz)": "Step-by-step mode (you approve the plan before building)", "Namuna (ixtiyoriy: uslub yoki kod misoli)": "Example (optional: style or code sample)", "Kuchli model (ixtiyoriy, yangi loyiha uchun)": "Strong model (optional, for new projects)", "Token limiti (har so'rov uchun, 0 = cheksiz)": "Token limit (per request, 0 = unlimited)", "Tasdiqlash": "Approve", "Rad etish": "Reject", "Reja tasdiqlansinmi?": "Approve the plan?", "Bekor qilindi.": "Cancelled.", "Bekor qilindi, loyiha o'zgarmadi.": "Cancelled, project unchanged.", "O'zgarish topilmadi.": "No changes found.", "O'zgarishlarni tasdiqlaysizmi? (taxminiy diff)": "Approve the changes? (approximate diff)", "Kerakli fayllar qidirilmoqda": "Finding relevant files", "Kod tanqid qilinmoqda, testlar yozilib ishga tushirilmoqda": "Reviewing code, writing and running tests", "Topilgan kamchiliklarni tuzatmoqda": "Fixing the issues found", "Supabase mutaxassisi": "Supabase specialist", "SQL yozmoqda": "Writing SQL", "Token limiti tugadi": "Token limit reached"});Object.assign(TR.ru,{"Qadamma-qadam rejim (qurishdan oldin rejani tasdiqlaysiz)": "Пошаговый режим (вы утверждаете план перед сборкой)", "Namuna (ixtiyoriy: uslub yoki kod misoli)": "Пример (необязательно: стиль или код)", "Kuchli model (ixtiyoriy, yangi loyiha uchun)": "Сильная модель (необязательно, для новых проектов)", "Token limiti (har so'rov uchun, 0 = cheksiz)": "Лимит токенов (на запрос, 0 = без лимита)", "Tasdiqlash": "Подтвердить", "Rad etish": "Отклонить", "Reja tasdiqlansinmi?": "Утвердить план?", "Bekor qilindi.": "Отменено.", "Bekor qilindi, loyiha o'zgarmadi.": "Отменено, проект не изменён.", "O'zgarish topilmadi.": "Изменений не найдено.", "O'zgarishlarni tasdiqlaysizmi? (taxminiy diff)": "Подтвердить изменения? (примерный diff)", "Kerakli fayllar qidirilmoqda": "Ищет нужные файлы", "Kod tanqid qilinmoqda, testlar yozilib ishga tushirilmoqda": "Проверяет код, пишет и запускает тесты", "Topilgan kamchiliklarni tuzatmoqda": "Исправляет найденные недочёты", "Supabase mutaxassisi": "Специалист Supabase", "SQL yozmoqda": "Пишет SQL", "Token limiti tugadi": "Лимит токенов исчерпан"});
+const LANGS={"uz": "O'zbek", "en": "English", "ru": "Русский", "es": "Español", "fr": "Français", "de": "Deutsch", "pt": "Português", "it": "Italiano", "tr": "Türkçe", "ar": "العربية", "zh": "中文", "ja": "日本語", "ko": "한국어", "hi": "हिन्दी", "id": "Indonesia", "uk": "Українська", "pl": "Polski", "nl": "Nederlands", "vi": "Tiếng Việt", "fa": "فارسی"};
+const VL={"uz": "uz-UZ", "en": "en-US", "ru": "ru-RU", "es": "es-ES", "fr": "fr-FR", "de": "de-DE", "pt": "pt-BR", "it": "it-IT", "tr": "tr-TR", "ar": "ar-SA", "zh": "zh-CN", "ja": "ja-JP", "ko": "ko-KR", "hi": "hi-IN", "id": "id-ID", "uk": "uk-UA", "pl": "pl-PL", "nl": "nl-NL", "vi": "vi-VN", "fa": "fa-IR"};
+Object.assign(TR.en,{"Rasm modeli (ixtiyoriy, rasm biriktirilganda)": "Vision model (optional, used when an image is attached)"});Object.assign(TR.ru,{"Rasm modeli (ixtiyoriy, rasm biriktirilganda)": "Модель для изображений (необязательно, при прикреплении фото)"});
+Object.assign(TR.en,{"Hisob": "Account", "Email": "Email", "Parol (kamida 8 belgi)": "Password (at least 8 characters)", "Kirish": "Sign in", "Ro'yxatdan o'tish": "Sign up", "Chiqish": "Sign out", "Yopish": "Close", "Bo'sh qoldirsangiz, NEXO hisobingiz va kreditlaringizdan foydalanadi.": "If left empty, NEXO uses your account and credits.", "Tarifni oshirish uchun VITA X bilan bog'laning.": "Contact VITA X to upgrade your plan."});Object.assign(TR.ru,{"Hisob": "Аккаунт", "Email": "Email", "Parol (kamida 8 belgi)": "Пароль (не менее 8 символов)", "Kirish": "Войти", "Ro'yxatdan o'tish": "Регистрация", "Chiqish": "Выйти", "Yopish": "Закрыть", "Bo'sh qoldirsangiz, NEXO hisobingiz va kreditlaringizdan foydalanadi.": "Если оставить пустым, NEXO использует ваш аккаунт и кредиты.", "Tarifni oshirish uchun VITA X bilan bog'laning.": "Свяжитесь с VITA X, чтобы повысить тариф."});
+let LANG=(()=>{try{const v=localStorage.getItem("nexo_ui");if(v)return v}catch(e){}const n=(navigator.language||"uz").slice(0,2);return LANGS[n]?n:"en"})();
+const T=s=>LANG==="uz"?s:(TR[LANG]&&TR[LANG][s])||TR.en[s]||s;
+function applyLang(){
+  document.documentElement.lang=LANG;document.documentElement.dir=(LANG==="ar"||LANG==="fa")?"rtl":"ltr";
+  document.querySelectorAll("label,.hint,#gear,#send,#mic,h1 small,#bIn,#bUp,#bOut,#bClose").forEach(e=>{
+    if(e.id==="mic"&&e.classList.contains("rec"))return;
+    if(!e.dataset.uz)e.dataset.uz=e.textContent;e.textContent=T(e.dataset.uz)});
+  $("msg").placeholder=T("NEXO'ga buyruq bering…");
+  renderAcct();
+}
+
 let history=[],built=null;
 try{built=JSON.parse(localStorage.getItem("nexo_last")||"null")}catch(e){}
 try{$("key").value=localStorage.getItem("nexo_key")||""}catch(e){}
@@ -78,13 +123,31 @@ try{$("key").value=localStorage.getItem("nexo_key")||""}catch(e){}
 $("gear").onclick=()=>{const h=$("set").hidden=!$("set").hidden;$("gear").setAttribute("aria-expanded",String(!h))};
 
 function bubble(cls,text,who){
+  text=T(text);if(who)who=T(who);
   const d=document.createElement("div");d.className="b "+cls;
   if(who){const b=document.createElement("b");b.textContent=who;d.appendChild(b);d.appendChild(document.createElement("br"))}
   const s=document.createElement("span");s.textContent=text||"";d.appendChild(s);
   chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function ensureTr(){
+  if(LANG==="uz"||TR[LANG])return;
+  try{const c=JSON.parse(localStorage.getItem("nexo_tr_"+LANG)||"null");if(c){TR[LANG]=c;applyLang();return}}catch(e){}
+  if(!$("key").value.trim()&&!SESS)return;
+  const keys=Object.keys(TR.en),code=LANG;
+  try{
+    const r=await llm($("mA").value.trim(),'Translate this JSON array of UI strings from English into '+LANGS[code]+'. Keep the same length and order. Keep symbols like ~ % : ! and the names NEXO, VITA X, OpenRouter, Supabase, ZIP, JSON, SQL unchanged. Return ONLY a JSON array of strings.',[{role:"user",content:JSON.stringify(keys.map(k=>TR.en[k]))}]);
+    const a=pj(r,/\[[\s\S]*\]/,"[]");
+    if(Array.isArray(a)&&a.length===keys.length){const d={};keys.forEach((k,i)=>d[k]=String(a[i]));TR[code]=d;try{localStorage.setItem("nexo_tr_"+code,JSON.stringify(d))}catch(e){}if(LANG===code)applyLang()}
+  }catch(e){}
+}
+const CACHE=new Map();let used=0;
 async function llm(model,system,msgs){
+  const ck=model+"|"+system+"|"+JSON.stringify(msgs);
+  if(CACHE.has(ck))return CACHE.get(ck);
+  const lim=+$("tb").value||0;
+  if(lim&&used>=lim)throw new Error("Token limiti tugadi");
+  if(!$("key").value.trim()){const o=await llmServer(model,system,msgs);used+=lastTokens;if(CACHE.size>50)CACHE.clear();CACHE.set(ck,o);return o}
   for(let i=0;;i++){
     try{
       const r=await fetch("https://openrouter.ai/api/v1/chat/completions",{
@@ -98,7 +161,7 @@ async function llm(model,system,msgs){
         const m=(d.error&&d.error.message)||"HTTP "+r.status;
         throw new Error(r.status===401?"Kalit noto'g'ri (401). Sozlamalarni tekshiring.":r.status===402?"OpenRouter hisobida kredit yo'q (402).":m);
       }
-      return d.choices[0].message.content;
+      used+=(d.usage&&d.usage.total_tokens)||0;const out=d.choices[0].message.content;if(CACHE.size>50)CACHE.clear();CACHE.set(ck,out);return out;
     }catch(e){
       if(e instanceof TypeError&&i<2){await sleep(2000);continue}
       throw e;
@@ -120,19 +183,279 @@ function runtimeCheck(html){
     setTimeout(()=>{removeEventListener("message",on);fr.remove();res([...new Set(errs)])},2500);
   });
 }
-async function verify(html,B){
-  for(let i=0;i<2;i++){
-    const t=await stage("Tekshiruvchi","Sayt haqiqatda ishga tushirilib sinalmoqda",async()=>{
-      const e=await runtimeCheck(html);
-      if(!/<\/html>/i.test(html))e.push("Kod oxirigacha yozilmagan (</html> yo'q)");
-      return e;
-    });
-    if(!t.r.length){t.sp.textContent="Xato topilmadi";return html}
-    t.sp.textContent=t.r.slice(0,5).join("\n");
-    const f=await stage("Dasturchi","Xatolarni tuzatmoqda",()=>llm(B,"Sen senior front-end dasturchisan. Kodni brauzerda chiqqan xatolar bo'yicha tuzat. Agar kod yarim qolgan bo'lsa, ixchamroq qilib BUTUN faylni qayta yoz. BITTA to'liq HTML faylni ```html blokida qaytar.",[{role:"user",content:"KOD:\n"+html+"\n\nXATOLAR:\n"+t.r.join("\n")}]));
-    html=code(f.r);f.sp.textContent="Tuzatildi";
+let proj={files:{},memory:{summary:"",rules:[]}};
+try{const q=JSON.parse(localStorage.getItem("nexo_proj")||"null");if(q&&q.files)proj=q}catch(e){}
+const saveProj=()=>{try{localStorage.setItem("nexo_proj",JSON.stringify(proj))}catch(e){}};
+function parseFiles(t){
+  const out={},re=/=== FILE: (.+?) ===\n([\s\S]*?)(?=\n=== (?:FILE: .+?|EXPLAIN) ===|$)/g;let m;
+  while((m=re.exec(t)))out[m[1].trim()]=m[2].replace(/^```\w*\n?/,"").replace(/\n?```\s*$/,"").trim();
+  if(!Object.keys(out).length){const c=code(t);if(c)out["index.html"]=c}
+  return out;
+}
+function bundle(f){
+  let h=f["index.html"]||"";
+  h=h.replace(/<link[^>]*href=["']([^"']+\.css)["'][^>]*>/gi,(m,p)=>f[p]!=null?"<style>"+f[p]+"</style>":m);
+  h=h.replace(/<script[^>]*src=["']([^"']+\.js)["'][^>]*><\/script>/gi,(m,p)=>f[p]!=null?"<script>"+f[p]+"<\/script>":m);
+  return h;
+}
+function diff(a,b){
+  const A=(a||"").split("\n"),B=b.split("\n"),sa=new Set(A),sb=new Set(B),r=[];
+  A.forEach(l=>{if(l.trim()&&!sb.has(l))r.push("- "+l)});
+  B.forEach(l=>{if(l.trim()&&!sa.has(l))r.push("+ "+l)});
+  return r;
+}
+const fileCtx=f=>Object.entries(f).map(([p,c])=>"=== FILE: "+p+" ===\n"+c).join("\n");
+const FILESPEC="Loyihani bir nechta faylga bo'l (kamida index.html, style.css, app.js) va HAR BIRINI '=== FILE: nom ===' sarlavhasi bilan to'liq yoz. Tashqi kutubxonasiz.";
+function setBuilt(){saveProj();built={text:bundle(proj.files),name:"index.html",type:"text/html"}}
+async function remember(A,what){
+  try{proj.memory.summary=await llm(A,"Loyiha xotirasini yangila: arxitektura, muhim qarorlar, so'nggi o'zgarish. Maks. 120 so'z, faqat matn.",[{role:"user",content:"OLDINGI:\n"+proj.memory.summary+"\n\nYANGI: "+what+"\nFAYLLAR: "+Object.keys(proj.files).join(", ")}])}catch(e){}
+  saveProj();
+}
+async function retrieve(A,request){
+  const keys=Object.keys(proj.files);
+  if(keys.length<=1)return{edit:keys,impact:[]};
+  const list=Object.entries(proj.files).map(([p,c])=>p+" ("+c.length+" belgi): "+c.slice(0,80).replace(/\n/g," ")).join("\n");
+  const r=await llm(A,'Fayllar ro\'yxati va so\'rov berilgan. FAQAT JSON qaytar: {"edit":["o\'zgartiriladigan fayllar"],"impact":["ta\'sirlanishi mumkin bo\'lgan boshqa fayllar"]}. Faqat ro\'yxatdagi nomlarni ishlat.',[{role:"user",content:"FAYLLAR:\n"+list+"\n\nSO'ROV: "+request+"\nQOIDALAR: "+proj.memory.rules.join("; ")}]);
+  let j={};try{j=JSON.parse((r.match(/\{[\s\S]*\}/)||["{}"])[0])}catch(e){}
+  const ok=p=>p in proj.files;
+  let edit=(j.edit||[]).filter(ok);if(!edit.length)edit=keys;
+  return{edit,impact:(j.impact||[]).filter(p=>ok(p)&&!edit.includes(p))};
+}
+function approve(ch,warn){
+  return new Promise(res=>{
+    const d=bubble("res","O'zgarishlarni tasdiqlaysizmi? (taxminiy diff)","NEXO");
+    if(warn.length){const w=document.createElement("div");w.className="err";w.textContent="Tekshiruv natijasi: "+warn.slice(0,3).join("; ");d.appendChild(w)}
+    for(const p in ch){
+      const x=document.createElement("details"),sm=document.createElement("summary"),pre=document.createElement("pre");
+      sm.textContent=p;pre.style.cssText="white-space:pre-wrap;font-size:12px;max-height:200px;overflow:auto";
+      pre.textContent=diff(ch[p].old,ch[p].nw).slice(0,60).join("\n")||"(yangi fayl)";
+      x.append(sm,pre);d.appendChild(x);
+    }
+    const a=document.createElement("div");a.className="acts";
+    const ok=document.createElement("button"),no=document.createElement("button");
+    ok.textContent="Tasdiqlash";no.textContent="Rad etish";
+    const done=v=>{a.remove();res(v)};ok.onclick=()=>done(true);no.onclick=()=>done(false);
+    a.append(ok,no);d.appendChild(a);chat.scrollTop=chat.scrollHeight;
+  });
+}
+async function doEdit(instr,A,B){
+  const sc=await stage("Menejer","Kerakli fayllar qidirilmoqda",()=>retrieve(A,instr));
+  sc.sp.textContent="Tahrir: "+sc.r.edit.join(", ")+(sc.r.impact.length?"\nTa'sir etishi mumkin: "+sc.r.impact.join(", "):"");
+  const ctx=fileCtx(Object.fromEntries(sc.r.edit.map(p=>[p,proj.files[p]])));
+  const c=await stage("Dasturchi","O'zgartirmoqda",()=>llm(B,"Sen senior dasturchisan. FAQAT berilgan fayllarni o'zgartir. Har o'zgargan faylni TO'LIQ holda '=== FILE: nom ===' sarlavhasi bilan qaytar. Oxirida '=== EXPLAIN ===' deb yozib, o'zgarishni oddiy tilda 2 gapda tushuntir. Xotira va qoidalarga amal qil.",[{role:"user",content:withImgs("XOTIRA: "+proj.memory.summary+"\nQOIDALAR: "+proj.memory.rules.join("; ")+EXM()+"\n\n"+ctx+"\n\nO'ZGARTIRISH: "+instr)}]));
+  const parts=c.r.split(/=== EXPLAIN ===/),ex=(parts[1]||"").trim(),nf=parseFiles(parts[0]);
+  const ch={},skipped=[];
+  for(const p in nf){if(!sc.r.edit.includes(p)){skipped.push(p);continue}if(nf[p]!==proj.files[p])ch[p]={old:proj.files[p],nw:nf[p]}}
+  c.sp.textContent=ex||"Tayyor";
+  if(skipped.length)bubble("err","Ruxsatsiz fayllarga tegilmadi: "+skipped.join(", "));
+  if(!Object.keys(ch).length){bubble("","O'zgarish topilmadi.","NEXO");return}
+  const tmp={...proj.files};for(const p in ch)tmp[p]=ch[p].nw;
+  const warn=await runtimeCheck(bundle(tmp));
+  scanSecrets(tmp).forEach(x=>warn.push("! "+x));
+  try{
+    const[rv,ts]=await Promise.all([review(A,instr,tmp),genTests(A,instr,tmp)]);
+    const tr=ts.length?await runTests(bundle(tmp),ts):[];
+    warn.push(L("Ishonch: ","Confidence: ","Уверенность: ")+rv.score+"%"+(rv.score<60?L(" (past, ehtiyot bo'ling)"," (low, be careful)"," (низкая, будьте осторожны)"):""));
+    tr.filter(x=>!x.ok).forEach(x=>warn.push(L("Test o'tmadi: ","Test failed: ","Тест не прошёл: ")+x.name));
+    rv.issues.slice(0,2).forEach(x=>warn.push(x));
+  }catch(e){}
+  if(!await approve(ch,warn)){bubble("","Bekor qilindi, loyiha o'zgarmadi.","NEXO");return}
+  proj.files=tmp;await remember(A,instr);setBuilt();finish(bundle(proj.files));
+}
+const EXM=()=>$("ex").value.trim()?" NAMUNA (shu uslubda davom et): "+$("ex").value.trim():"";
+function confirmBox(title,text){
+  return new Promise(res=>{
+    const d=bubble("res",title,"NEXO"),pre=document.createElement("pre");
+    pre.style.cssText="white-space:pre-wrap;font-size:13px";pre.textContent=text;d.appendChild(pre);
+    const a=document.createElement("div");a.className="acts";
+    const ok=document.createElement("button"),no=document.createElement("button");
+    ok.textContent="Tasdiqlash";no.textContent="Rad etish";
+    const done=v=>{a.remove();res(v)};ok.onclick=()=>done(true);no.onclick=()=>done(false);
+    a.append(ok,no);d.appendChild(a);chat.scrollTop=chat.scrollHeight;
+  });
+}
+const pj=(r,re,d)=>{try{return JSON.parse((r.match(re)||[d])[0])}catch(e){return JSON.parse(d)}};
+async function review(A,request,files){
+  const r=await llm(A,'Sen qattiq kod tanqidchisisan. Kod va topshiriqni tekshir. Javob matnlari '+LN()+' tilida. FAQAT JSON: {"score":0-100 oralig\'ida ishonch,"issues":["aniq xatolar, maks 5"],"edge":["chekka holatlar, maks 4"]}',[{role:"user",content:"TOPSHIRIQ: "+request+"\n\n"+fileCtx(files)}]);
+  const j=pj(r,/\{[\s\S]*\}/,"{}");
+  return{score:Math.max(0,Math.min(100,Math.round(+j.score)||50)),issues:(j.issues||[]).slice(0,5).map(String),edge:(j.edge||[]).slice(0,4).map(String)};
+}
+async function genTests(A,request,files){
+  const r=await llm(A,'Sayt uchun 4-6 ta avtomatik test yoz. FAQAT JSON massiv: [{"name":"qisqa nom","expr":"JS ifoda, true qaytarsin"}]. Masalan: document.querySelectorAll("button").length>0. Ifodalar faqat DOM o\'qisin, hech narsani o\'zgartirmasin.',[{role:"user",content:"TOPSHIRIQ: "+request+"\n\n"+fileCtx(files)}]);
+  const a=pj(r,/\[[\s\S]*\]/,"[]");
+  return Array.isArray(a)?a.filter(t=>t&&t.name&&t.expr).slice(0,6).map(t=>({name:String(t.name),expr:String(t.expr)})):[];
+}
+function runTests(html,tests){
+  return new Promise(res=>{
+    const out=[];
+    const runner="<script>setTimeout(function(){var T="+JSON.stringify(tests).replace(/</g,"\\u003c")+";T.forEach(function(t){var ok=false,er='';try{ok=!!(new Function('return ('+t.expr+')'))()}catch(e){er=String(e.message)}parent.postMessage({nexoTest:{name:t.name,ok:ok,err:er}},'*')});parent.postMessage({nexoDone:1},'*')},900)<\/script>";
+    const doc=/<\/body>/i.test(html)?html.replace(/<\/body>/i,()=>runner+"</body>"):html+runner;
+    const fr=document.createElement("iframe");
+    fr.style.cssText="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none";
+    fr.setAttribute("sandbox","allow-scripts");fr.setAttribute("aria-hidden","true");
+    let done=false;
+    const fin=()=>{if(done)return;done=true;removeEventListener("message",on);fr.remove();res(out)};
+    const on=ev=>{if(ev.source!==fr.contentWindow||!ev.data)return;if(ev.data.nexoTest)out.push(ev.data.nexoTest);if(ev.data.nexoDone)fin()};
+    addEventListener("message",on);fr.srcdoc=doc;document.body.appendChild(fr);setTimeout(fin,5000);
+  });
+}
+async function quality(A,B,request){
+  const q=await stage("Tekshiruvchi","Kod tanqid qilinmoqda, testlar yozilib ishga tushirilmoqda",async()=>{
+    const[rv,ts]=await Promise.all([review(A,request,proj.files),genTests(A,request,proj.files)]);
+    return{rv,res:ts.length?await runTests(bundle(proj.files),ts):[]};
+  });
+  const bad=q.r.res.filter(x=>!x.ok),rv=q.r.rv;
+  q.sp.textContent=L("Ishonch: ","Confidence: ","Уверенность: ")+rv.score+"%\n"+L("Testlar: ","Tests: ","Тесты: ")+(q.r.res.length-bad.length)+"/"+q.r.res.length+(bad.length?"\n"+L("O'tmadi: ","Failed: ","Не прошли: ")+bad.map(x=>x.name).join(", "):"")+(rv.edge.length?"\n"+L("Chekka holatlar: ","Edge cases: ","Крайние случаи: ")+rv.edge.join("; "):"");
+  if(rv.score>=85&&!bad.length&&!rv.issues.length)return;
+  const list=[...rv.issues,...bad.map(x=>"Test o'tmadi: "+x.name),...rv.edge.map(x=>"Chekka holat: "+x)];
+  const f=await stage("Dasturchi","Topilgan kamchiliklarni tuzatmoqda",()=>llm(B,"Sen senior dasturchisan. "+FILESPEC+" Quyidagi kamchiliklarni va chekka holatlarni hisobga olib kodni yaxshila. Faqat o'zgargan fayllarni to'liq qaytar.",[{role:"user",content:fileCtx(proj.files)+"\n\nKAMCHILIKLAR:\n"+list.join("\n")}]));
+  Object.assign(proj.files,parseFiles(f.r));f.sp.textContent=T("Tuzatildi");
+  await verifyProj(B);
+}
+const L=(u,e,r)=>LANG==="uz"?u:LANG==="ru"?r:e;const LN=()=>LANGS[LANG];
+const SECRET=[[/sk-or-[A-Za-z0-9_-]{16,}/,"OpenRouter kaliti"],[/sk-[A-Za-z0-9]{20,}/,"API kalit (sk-)"],[/AKIA[0-9A-Z]{16}/,"AWS kalit"],[/service_role/i,"Supabase service_role"],[/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\./,"JWT token"],[/(api[_-]?key|secret|password|passwd|token)\s*[:=]\s*["'][^"']{8,}["']/i,"Hardcoded secret"]];
+function scanSecrets(f){const r=[];for(const p in f)for(const [re,n] of SECRET)if(re.test(f[p]))r.push(p+": "+n);return r}
+function envCheck(f){const r=[];for(const p in f){const c=f[p];if(/https?:\/\/(localhost|127\.0\.0\.1)/i.test(c))r.push(p+": localhost");if(/file:\/\//i.test(c))r.push(p+": file://");if(/(?:src|href)=["']\/(?!\/)/i.test(c))r.push(p+": absolute path (/...)")}return r}
+function crc32(u){let c;const t=crc32.t||(crc32.t=Array.from({length:256},(_,n)=>{c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0}));let r=-1;for(const b of u)r=t[(r^b)&255]^(r>>>8);return(r^-1)>>>0}
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const u16=n=>[n&255,n>>8&255],u32=n=>[n&255,n>>8&255,n>>16&255,n>>24&255];
+  for(const [name,txt] of Object.entries(files)){
+    const nb=enc.encode(name),d=enc.encode(txt),crc=crc32(d);
+    const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0)]);
+    parts.push(lh,nb,d);
+    cen.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=lh.length+nb.length+d.length;
   }
-  return html;
+  const cl=cen.reduce((a,b)=>a+b.length,0),n=Object.keys(files).length;
+  const end=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(n),...u16(n),...u32(cl),...u32(off),...u16(0)]);
+  return new Blob([...parts,...cen,end],{type:"application/zip"});
+}
+async function finalReport(A,request){
+  const sec=scanSecrets(proj.files),env=envCheck(proj.files);let rp={security:[],production:[],checklist:[]};
+  try{const r=await llm(A,'Sen xavfsizlik va production mutaxassisisan. Kodni tekshir: XSS (innerHTML), kiritishni tekshirish, kalit va sirlar frontendda, xatoliklarni ushlash, yuklanish holati, bo\'sh holatlar. Javob matnlari '+LN()+' tilida. FAQAT JSON: {"security":["maks 4"],"production":["yetishmayotgan narsalar, maks 4"],"checklist":["ishga tushirishdan oldingi 5 ta ish"]}',[{role:"user",content:"TOPSHIRIQ: "+request+"\n\n"+fileCtx(proj.files)}]);
+    rp=Object.assign(rp,pj(r,/\{[\s\S]*\}/,"{}"))}catch(e){}
+  const blk=(t,a)=>a&&a.length?t+"\n- "+a.map(String).slice(0,5).join("\n- ")+"\n":"";
+  const txt=blk(L("Xavfsizlik","Security","Безопасность"),[...sec.map(x=>"! "+x),...(rp.security||[])])+blk(L("Production tayyorligi","Production readiness","Готовность к запуску"),[...env,...(rp.production||[])])+blk(L("Ishga tushirishdan oldin","Before launch","Перед запуском"),rp.checklist);
+  bubble("",txt||L("Jiddiy muammo topilmadi.","No serious issues found.","Серьёзных проблем не найдено."),"NEXO");
+}
+async function readZip(buf){
+  const v=new DataView(buf),u=new Uint8Array(buf),dec=new TextDecoder();
+  let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-65557);i--){if(v.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error("zip");
+  const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const out={};let total=0;
+  const TEXT=/\.(html?|css|js|mjs|jsx|ts|tsx|json|md|txt|svg|xml|ya?ml|sql|py|vue|csv)$/i;
+  for(let k=0;k<n;k++){
+    if(v.getUint32(p,true)!==0x02014b50)break;
+    const meth=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),el=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true);
+    const name=dec.decode(u.subarray(p+46,p+46+nl));p+=46+nl+el+cl;
+    if(name.endsWith("/")||/(^|\/)(node_modules|\.git)\//.test(name)||!TEXT.test(name)||cs>400000||Object.keys(out).length>=60)continue;
+    const ln=v.getUint16(off+26,true),le=v.getUint16(off+28,true),ds=off+30+ln+le,raw=u.subarray(ds,ds+cs);
+    let bytes;
+    if(meth===0)bytes=raw;else if(meth===8){const st=new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"));bytes=new Uint8Array(await new Response(st).arrayBuffer())}else continue;
+    if(bytes.length>200000||(total+=bytes.length)>400000)continue;
+    out[name]=dec.decode(bytes);
+  }
+  const names=Object.keys(out),top=names.length&&names.every(x=>x.includes("/")&&x.split("/")[0]===names[0].split("/")[0])?names[0].split("/")[0]+"/":"";
+  if(!top)return out;const r={};names.forEach(x=>r[x.slice(top.length)]=out[x]);return r;
+}
+let atts=[],curImgs=[];
+const withImgs=t=>curImgs.length?[{type:"text",text:t},...curImgs.map(u=>({type:"image_url",image_url:{url:u}}))]:t;
+function renderChips(){const c=$("chips");c.textContent="";atts.forEach((a,i)=>{const b=document.createElement("button");b.type="button";b.className="gear";b.textContent=(a.kind==="image"?"IMG ":a.kind==="pdf"?"PDF ":"ZIP ")+a.name+" \u00d7";b.onclick=()=>{atts.splice(i,1);renderChips()};c.appendChild(b)})}
+async function imgToDataUrl(f){
+  const bmp=await createImageBitmap(f),k=Math.min(1,1024/Math.max(bmp.width,bmp.height));
+  const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(bmp.width*k));cv.height=Math.max(1,Math.round(bmp.height*k));
+  cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height);return cv.toDataURL("image/jpeg",0.8);
+}
+const loadScript=src=>new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error("load"));document.head.appendChild(sc)});
+async function pdfText(f){
+  if(!window.pdfjsLib){await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"}
+  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let out="";
+  for(let i=1;i<=Math.min(pdf.numPages,15)&&out.length<20000;i++){const pg=await pdf.getPage(i),c=await pg.getTextContent();out+=c.items.map(x=>x.str).join(" ")+"\n"}
+  return out.trim().slice(0,20000);
+}
+function importProject(z){
+  const n=Object.keys(z.files).length;
+  if(!n){bubble("err",L("ZIP ichida matnli fayl topilmadi.","No text files found in the ZIP.","В ZIP нет текстовых файлов."));return false}
+  proj.files=z.files;proj.memory.summary="Yuklangan loyiha. Fayllar: "+Object.keys(z.files).join(", ");setBuilt();
+  bubble("",L(n+" ta fayl yuklandi. Nimani o'zgartiray?",n+" files loaded. What should I change?",n+" файлов загружено. Что изменить?"),"NEXO");
+  if(proj.files["index.html"])finish(bundle(proj.files));
+  return true;
+}
+$("att").onclick=()=>$("fi").click();
+$("fi").onchange=async()=>{
+  for(const f of [...$("fi").files]){
+    try{
+      if(f.type.startsWith("image/"))atts.push({kind:"image",name:f.name,url:await imgToDataUrl(f)});
+      else if(/\.pdf$/i.test(f.name))atts.push({kind:"pdf",name:f.name,text:await pdfText(f)});
+      else if(/\.zip$/i.test(f.name))atts.push({kind:"zip",name:f.name,files:await readZip(await f.arrayBuffer())});
+      else bubble("err",L("Qo'llab-quvvatlanmaydigan fayl: ","Unsupported file: ","Неподдерживаемый файл: ")+f.name);
+    }catch(e){bubble("err",L("Faylni o'qib bo'lmadi: ","Could not read the file: ","Не удалось прочитать файл: ")+f.name)}
+  }
+  $("fi").value="";renderChips();
+};
+const SB_URL="https://dmhsjpqzdbwdljmerrhg.supabase.co",SB_KEY="sb_publishable_kTMBMAItjdYwk01uPc7HMA_-YiwMq1F";
+let SESS=null,PROF=null,lastTokens=0;
+try{SESS=JSON.parse(localStorage.getItem("nexo_sess")||"null")}catch(e){}
+const sbH=t=>({"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+(t||SB_KEY)});
+function saveSess(d){SESS={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Math.floor(Date.now()/1000)+(d.expires_in||3600),email:(d.user&&d.user.email)||(SESS&&SESS.email)||"",uid:(d.user&&d.user.id)||(SESS&&SESS.uid)||""};try{localStorage.setItem("nexo_sess",JSON.stringify(SESS))}catch(e){}}
+function clearSess(){SESS=null;PROF=null;try{localStorage.removeItem("nexo_sess")}catch(e){}renderAcct()}
+async function getToken(){
+  if(!SESS)return null;
+  if(SESS.expires_at-Math.floor(Date.now()/1000)>60)return SESS.access_token;
+  try{const r=await fetch(SB_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:sbH(),body:JSON.stringify({refresh_token:SESS.refresh_token})});const d=await r.json();if(r.ok&&d.access_token){saveSess(d);return SESS.access_token}}catch(e){}
+  clearSess();return null;
+}
+async function loadProf(){
+  const t=await getToken();if(!t)return;
+  try{const r=await fetch(SB_URL+"/rest/v1/profiles?select=plan,credits&id=eq."+SESS.uid,{headers:sbH(t)});const a=await r.json();if(Array.isArray(a)&&a[0]){PROF=a[0];renderAcct()}}catch(e){}
+}
+function renderAcct(){$("acct").textContent=SESS?"\u2605 "+(PROF?PROF.credits:"\u2026"):T("Kirish");if(!$("auth").hidden)showAuth()}
+function accText(){return SESS.email+"\n"+L("Tarif: ","Plan: ","Тариф: ")+(PROF?PROF.plan:"\u2026")+"\n"+L("Kredit: ","Credits: ","Кредиты: ")+(PROF?PROF.credits:"\u2026")}
+function showAuth(){$("authForm").hidden=!!SESS;$("authAcc").hidden=!SESS;if(SESS)$("accInfo").textContent=accText()}
+function openAuth(){$("auth").hidden=false;$("authMsg").textContent="";showAuth();if(SESS)loadProf()}
+async function doAuth(kind){
+  const email=$("aEmail").value.trim(),pass=$("aPass").value,m=$("authMsg");m.textContent="";
+  if(!email||pass.length<8){m.textContent=L("Email va kamida 8 belgili parol kiriting.","Enter an email and a password of at least 8 characters.","Введите email и пароль не короче 8 символов.");return}
+  $("bIn").disabled=$("bUp").disabled=true;
+  try{
+    const url=kind==="up"?"/auth/v1/signup?redirect_to="+encodeURIComponent(location.origin+location.pathname):"/auth/v1/token?grant_type=password";
+    const r=await fetch(SB_URL+url,{method:"POST",headers:sbH(),body:JSON.stringify({email,password:pass})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error_description||d.msg||d.message||"HTTP "+r.status);
+    if(d.access_token){saveSess(d);$("aPass").value="";$("auth").hidden=true;await loadProf();renderAcct();ensureTr()}
+    else m.textContent=L("Emailingizga tasdiqlash xati yuborildi. Havolani bosing, keyin Kirish ni bosing.","A confirmation email was sent. Open the link, then press Sign in.","Письмо с подтверждением отправлено. Откройте ссылку и нажмите «Войти».");
+  }catch(e){m.textContent=e.message}
+  $("bIn").disabled=$("bUp").disabled=false;
+}
+const SRVERR={insufficient_credits:["Kredit tugadi. Tarifni yangilash uchun VITA X bilan bog'laning.","You're out of credits. Contact VITA X to upgrade your plan.","Кредиты закончились. Свяжитесь с VITA X для обновления тарифа."],plan:["Bu model Pro tarifda. Bepul tarifda faqat bepul modellar (masalan, openrouter/free).","This model needs the Pro plan. The free plan only allows free models (e.g. openrouter/free).","Эта модель доступна на тарифе Pro. На бесплатном тарифе только бесплатные модели (например, openrouter/free)."],too_big:["So'rov juda katta. Rasm yoki fayllarni kamaytiring.","The request is too large. Use fewer or smaller attachments.","Запрос слишком большой. Уменьшите вложения."],upstream:["Xizmat vaqtincha ishlamayapti. Keyinroq urinib ko'ring.","The service is temporarily unavailable. Try again later.","Сервис временно недоступен. Попробуйте позже."]};
+async function llmServer(model,system,msgs){
+  const tok=await getToken();
+  if(!tok){openAuth();throw new Error(L("Avval hisobga kiring.","Please sign in first.","Сначала войдите в аккаунт."))}
+  const r=await fetch(SB_URL+"/functions/v1/nexo-ai",{method:"POST",headers:sbH(tok),body:JSON.stringify({model,max_tokens:8000,messages:[{role:"system",content:system},...msgs]})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||d.error){
+    const c=d.error&&d.error.code,e=SRVERR[c];
+    if(c==="no_auth"||c==="bad_token"){clearSess();openAuth()}
+    throw new Error(e?L(...e):((d.error&&(d.error.message||JSON.stringify(d.error)))||"HTTP "+r.status));
+  }
+  if(d.nexo&&PROF){PROF.credits=d.nexo.credits_left;renderAcct()}
+  lastTokens=(d.usage&&d.usage.total_tokens)||0;
+  return d.choices[0].message.content;
+}
+$("acct").onclick=openAuth;$("bClose").onclick=()=>{$("auth").hidden=true};
+$("bIn").onclick=()=>doAuth("in");$("bUp").onclick=()=>doAuth("up");
+$("bOut").onclick=async()=>{try{const t=SESS&&SESS.access_token;if(t)await fetch(SB_URL+"/auth/v1/logout",{method:"POST",headers:sbH(t)})}catch(e){}clearSess();$("auth").hidden=true};
+async function verifyProj(B){
+  let prev="";
+  for(let i=0;i<2;i++){
+    const t=await stage("Tekshiruvchi","Sayt haqiqatda ishga tushirilib sinalmoqda",async()=>{const e=await runtimeCheck(bundle(proj.files));if(!proj.files["index.html"])e.push("index.html yo'q");else if(!/<\/html>/i.test(proj.files["index.html"]))e.push("index.html oxirigacha yozilmagan (</html> yo'q)");return e});
+    if(!t.r.length){t.sp.textContent=T("Xato topilmadi");return}
+    t.sp.textContent=t.r.slice(0,5).join("\n");
+    const sig=t.r.join("|");if(sig===prev){bubble("err",L("Bir xil xato takrorlandi, tuzatish to'xtatildi. Topshiriqni soddalashtiring yoki aniqroq yozing.","The same error repeated, fixing stopped. Simplify or clarify your request.","Одна и та же ошибка повторилась, исправление остановлено. Упростите или уточните запрос."));return}prev=sig;
+    const f=await stage("Dasturchi","Xatolarni tuzatmoqda",()=>llm(B,"Sen senior dasturchisan. "+FILESPEC+" Brauzer xatolarini tuzat, o'zgargan fayllarni to'liq qaytar.",[{role:"user",content:fileCtx(proj.files)+"\n\nXATOLAR:\n"+t.r.join("\n")}]));
+    Object.assign(proj.files,parseFiles(f.r));f.sp.textContent=T("Tuzatildi");
+  }
 }
 function save(){try{localStorage.setItem("nexo_last",JSON.stringify(built))}catch(e){}}
 async function stage(who,wait,fn){
@@ -143,68 +466,79 @@ async function stage(who,wait,fn){
 
 const DIRECTOR=`Sen NEXO'san, VITA X kompaniyasining AI direktori. Foydalanuvchi buyrug'ini tushun va FAQAT JSON qaytar (boshqa matn yo'q).
 Agar ma'lumot yetarli bo'lmasa: {"action":"ask","message":"bitta aniq savol, foydalanuvchi tilida"}
-Agar yetarli bo'lsa: {"action":"build","type":"website|app|business","lang":"sayt matni tili","title":"nom","brief":"batafsil texnik topshiriq","message":"foydalanuvchiga qisqa tasdiq, uning tilida"}
-type: website = veb-sayt; app = mobil ilova ko'rinishidagi veb-ilova (PWA); business = biznes reja, narxlar, marketing matnlari.
+Agar yetarli bo'lsa: {"action":"build","type":"website|app|business|sql","lang":"sayt matni tili","title":"nom","brief":"batafsil texnik topshiriq","message":"foydalanuvchiga qisqa tasdiq, uning tilida"}
+type: website = veb-sayt; app = mobil ilova ko'rinishidagi veb-ilova (PWA); business = biznes reja, narxlar, marketing matnlari; sql = Supabase jadvallari va RLS siyosatlari.
 Oddiy suhbat yoki salomlashuv bo'lsa ask action bilan javob ber. Ko'p savol berma, 1-2 savoldan keyin qurishni boshla.
-Foydalanuvchi mutlaqo yangi narsa so'rasa, har doim build ishlat.`;
+Foydalanuvchi mutlaqo yangi narsa so'rasa, har doim build ishlat. Rasm biriktirilgan bo'lsa, brief ichida rasmdagi dizayn, ranglar va mazmunni batafsil tasvirlab ber.`;
 function director(){
-  return DIRECTOR+((built&&built.type==="text/html")?`
-Hozir tayyor sayt/ilova bor. Foydalanuvchi uni o'zgartirmoqchi bo'lsa (rang, matn, bo'lim qo'shish, xato tuzatish), FAQAT shuni qaytar: {"action":"edit","instruction":"aniq o'zgartirish tavsifi","message":"qisqa tasdiq, uning tilida"}`:"");
+  return DIRECTOR+'\nFoydalanuvchi doimiy qoida yoki eslatma bersa ("eslab qol", "har doim ..."): {"action":"rule","rule":"qoida matni","message":"qisqa tasdiq"}'+(Object.keys(proj.files).length?`
+Hozir tayyor sayt/ilova bor. Foydalanuvchi uni o'zgartirmoqchi bo'lsa (rang, matn, bo'lim qo'shish, xato tuzatish), FAQAT shuni qaytar: {"action":"edit","instruction":"aniq o'zgartirish tavsifi","message":"qisqa tasdiq, uning tilida"}
+Kod sifatini oshirish ("tozala", "tezlashtir", "refactor") so'ralsa: {"action":"refactor","message":"qisqa tasdiq"}`:"");
 }
 
-async function run(text){
-  history.push({role:"user",content:text});
-  const A=$("mA").value.trim(),B=$("mB").value.trim();
+async function run(text,sent=[]){
+  used=0;
+  curImgs=sent.filter(a=>a.kind==="image").map(a=>a.url);
+  const zp=sent.find(a=>a.kind==="zip");
+  if(zp&&(!importProject(zp)||!text))return;
+  const pdfs=sent.filter(a=>a.kind==="pdf").map(a=>"[PDF: "+a.name+"]\n"+a.text).join("\n\n");
+  const full=(text||"")+(pdfs?"\n\n"+pdfs:"");
+  history.push({role:"user",content:full});
+  let A=$("mA").value.trim(),B=$("mB").value.trim(),S=$("mC").value.trim()||B;
+  if(curImgs.length&&$("mV").value.trim())A=B=S=$("mV").value.trim();
   let plan;
-  const d=await stage("NEXO direktor","O'ylayapman",async()=>llm(A,director(),history.slice(-12)));
+  const d=await stage("NEXO direktor","O'ylayapman",async()=>llm(A,director(),[...history.slice(-12,-1),{role:"user",content:withImgs(full)}]));
   d.sp.textContent="";
   try{plan=JSON.parse((d.r.match(/\{[\s\S]*\}/)||[d.r])[0])}catch(e){plan={action:"ask",message:d.r}}
   d.sp.parentElement.remove();
   history.push({role:"assistant",content:d.r});
   bubble("",plan.message||"Davom etamiz.","NEXO");
-  if(plan.action==="edit"&&built&&built.type==="text/html"){
-    const c=await stage("Dasturchi","O'zgartirmoqda",()=>llm(B,"Sen senior front-end dasturchisan. Berilgan HTML'ni FAQAT so'ralgan o'zgartirish bo'yicha yangila, qolganini buzma. BITTA to'liq HTML faylni ```html blokida qaytar.",[{role:"user",content:"KOD:\n"+built.text+"\n\nO'ZGARTIRISH:\n"+plan.instruction}]));
-    let h=code(c.r);c.sp.textContent="Yangilandi";
-    h=await verify(h,B);built={text:h,name:"index.html",type:"text/html"};
-    return finish(h);
-  }
+  if(plan.action==="rule"&&plan.rule){proj.memory.rules.push(plan.rule);saveProj();return}
+  if(plan.action==="refactor"&&Object.keys(proj.files).length){await doEdit("Refactor: kodni toza, tez va ishonchli qil, xatolarni ushlash va yuklanish holatlarini qo'sh. Funksionallikni o'zgartirma.",A,B);return}
+  if(plan.action==="edit"&&Object.keys(proj.files).length){await doEdit(plan.instruction,A,B);return}
   if(plan.action!=="build")return;
 
   const label={website:"Veb-sayt",app:"Mobil ilova (PWA)",business:"Tayyor biznes"}[plan.type]||"Loyiha";
   const p=await stage("Menejer","Reja tuzmoqda",()=>llm(A,"Sen loyiha menejerisan. Topshiriqni aniq reja qilib ber. Maks. 250 so'z. Ko'rinadigan matn tili: "+plan.lang+".",[{role:"user",content:plan.brief}]));
   p.sp.textContent=p.r;
+  if($("step").checked&&!await confirmBox("Reja tasdiqlansinmi?",p.r)){bubble("","Bekor qilindi.","NEXO");return}
 
+  if(plan.type==="sql"){const m=await stage("Supabase mutaxassisi","SQL yozmoqda",()=>llm(A,"Sen Supabase/Postgres mutaxassisisan. Reja bo'yicha jadvallar, auth va HAR BIR jadval uchun Row Level Security siyosatlarini yoz (foydalanuvchi faqat o'z qatorini ko'rsin). Faqat SQL va qisqa izoh. service_role kalitni frontendga qo'yma.",[{role:"user",content:p.r}]));m.sp.textContent=m.r;built={text:m.r,name:"supabase.sql",type:"text/plain"};return finish(null)}
   if(plan.type==="business"){
     const m=await stage("Marketolog","Biznes paketini yozmoqda",()=>llm(A,"Sen biznes strategi va marketologsan. Reja bo'yicha: 1) biznes g'oya xulosasi, 2) maqsadli mijoz, 3) narx modeli, 4) 30 kunlik ishga tushirish rejasi, 5) 5 ta ijtimoiy tarmoq posti, 6) reklama matni. Til: "+plan.lang+".",[{role:"user",content:p.r}]));
     m.sp.textContent=m.r;built={text:m.r,name:"biznes-paket.txt",type:"text/plain"};
     return finish(null);
   }
   const style=plan.type==="app"?"Mobil ilova kabi ko'rinadigan: pastki navigatsiya paneli, to'liq ekran, bosish uchun qulay katta tugmalar, <meta name='theme-color'>, <link rel='manifest'> ni data: URI bilan qo'sh.":"Zamonaviy, mobilga moslashgan sayt.";
-  const c=await stage("Dasturchi","Kod yozmoqda",()=>llm(B,"Sen senior front-end dasturchisan. BITTA to'liq HTML faylda (CSS va JS ichida, tashqi kutubxonasiz) yoz. "+style+" Ko'rinadigan matn tili: "+plan.lang+". Faqat ```html blokini qaytar.",[{role:"user",content:p.r}]));
-  let html=code(c.r);c.sp.textContent=html.length+" belgi kod yozildi";
-  html=await verify(html,B);
-  built={text:html,name:"index.html",type:"text/html"};
-  finish(html);
+  const c=await stage("Dasturchi","Kod yozmoqda",()=>llm(S,"Sen senior front-end dasturchisan. "+FILESPEC+" "+style+" Ko'rinadigan matn tili: "+plan.lang+". Qoidalar: "+proj.memory.rules.join("; ")+EXM(),[{role:"user",content:withImgs(p.r)}]));
+  proj.files=parseFiles(c.r);proj.memory.summary="";
+  c.sp.textContent=Object.keys(proj.files).join(", ");
+  await verifyProj(S);await quality(A,S,plan.brief);await finalReport(A,plan.brief);await remember(A,plan.brief);setBuilt();
+  finish(bundle(proj.files));
 }
 function finish(html){
   save();
   const d=bubble("res","Tayyor. Natija quyida:","NEXO");
   if(html){const fr=document.createElement("iframe");fr.title="Natija";fr.setAttribute("sandbox","allow-scripts allow-forms");fr.srcdoc=html;d.appendChild(fr)}
   const a=document.createElement("div");a.className="acts";
-  const dl=document.createElement("button");dl.textContent="Yuklab olish";
+  const dl=document.createElement("button");dl.textContent=T("Yuklab olish");
   dl.onclick=()=>{const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([built.text],{type:built.type}));l.download=built.name;l.click()};
-  const cp=document.createElement("button");cp.textContent="Nusxalash";
-  cp.onclick=async()=>{try{await navigator.clipboard.writeText(built.text);cp.textContent="Nusxalandi"}catch(e){cp.textContent="Bo'lmadi"}setTimeout(()=>cp.textContent="Nusxalash",1500)};
-  a.append(dl,cp);d.appendChild(a);chat.scrollTop=chat.scrollHeight;
+  const cp=document.createElement("button");cp.textContent=T("Nusxalash");
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(built.text);cp.textContent=T("Nusxalandi")}catch(e){cp.textContent=T("Bo'lmadi")}setTimeout(()=>cp.textContent=T("Nusxalash"),1500)};
+  a.append(dl,cp);
+  if(built&&built.type==="text/html"&&Object.keys(proj.files).length){const z=document.createElement("button");z.textContent="ZIP";z.onclick=()=>{const l=document.createElement("a");l.href=URL.createObjectURL(makeZip(proj.files));l.download="nexo-project.zip";l.click()};a.appendChild(z)}
+  d.appendChild(a);
+  if(used){const u=document.createElement("div");u.className="hint";u.textContent=L("Sarflandi: ~"+used+" token","Used: ~"+used+" tokens","Потрачено: ~"+used+" токенов");d.appendChild(u)}
+chat.scrollTop=chat.scrollHeight;
 }
 
 $("f").onsubmit=async e=>{
   e.preventDefault();
-  const t=$("msg").value.trim();if(!t)return;
-  if(!$("key").value.trim()){$("set").hidden=false;bubble("err","Avval Sozlamalar'da OpenRouter kalitini kiriting.");return}
+  const t=$("msg").value.trim();if(!t&&!atts.length)return;
+  if(!$("key").value.trim()&&!SESS){openAuth();return}
   try{localStorage.setItem("nexo_key",$("key").value.trim())}catch(e){}
-  $("msg").value="";bubble("me",t);$("send").disabled=true;
-  try{await run(t)}catch(er){bubble("err",er.message,"Xatolik")}
+  $("msg").value="";bubble("me",(t||"")+(atts.length?"\n"+atts.map(a=>a.name).join(", "):""));const sent=atts.splice(0);renderChips();$("send").disabled=true;
+  try{await run(t,sent)}catch(er){bubble("err",er.message,"Xatolik")}
   $("send").disabled=false;
 };
 $("msg").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("f").requestSubmit()}});
@@ -214,14 +548,20 @@ let rec=null;
 $("mic").onclick=()=>{
   if(!SR){bubble("err","Bu brauzer ovozni yozishni qo'llamaydi. Chrome yoki Safari'ni sinang.");return}
   if(rec){rec.stop();return}
-  rec=new SR();rec.lang=$("vl").value;rec.interimResults=true;
+  rec=new SR();rec.lang=VL[LANG]||"en-US";rec.interimResults=true;
   rec.onresult=ev=>{$("msg").value=[...ev.results].map(r=>r[0].transcript).join(" ")};
-  rec.onend=()=>{rec=null;$("mic").classList.remove("rec");$("mic").textContent="Ovoz"};
+  rec.onend=()=>{rec=null;$("mic").classList.remove("rec");$("mic").textContent=T("Ovoz")};
   rec.onerror=()=>{};
-  rec.start();$("mic").classList.add("rec");$("mic").textContent="Stop";
+  rec.start();$("mic").classList.add("rec");$("mic").textContent=T("Stop");
 };
 
+$("ul").value=LANG;
+$("ul").onchange=()=>{LANG=$("ul").value;try{localStorage.setItem("nexo_ui",LANG)}catch(e){}applyLang();ensureTr()};
+$("key").addEventListener("change",ensureTr);
+["mA","mB","mC","mV","tb"].forEach(id=>{try{const v=localStorage.getItem("nexo_"+id);if(v)$(id).value=v}catch(e){}$(id).addEventListener("change",()=>{try{localStorage.setItem("nexo_"+id,$(id).value)}catch(e){}})});
+applyLang();ensureTr();if(SESS)loadProf();
 bubble("","Salom, men NEXO, VITA X'ning AI direktoriman. Nima qurishni xohlaysiz? Sayt, mobil ilova yoki tayyor biznes. Yozing yoki Ovoz tugmasini bosing.","NEXO");
+if(proj.files["index.html"])built={text:bundle(proj.files),name:"index.html",type:"text/html"};
 if(built&&built.text){try{
   bubble("","Oxirgi loyihangiz saqlangan. Uni o'zgartirish uchun yozing, masalan: «tugmani qizil qil».","NEXO");
   finish(built.type==="text/html"?built.text:null);
